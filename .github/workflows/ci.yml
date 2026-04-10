@@ -1,0 +1,87 @@
+name: CI — Lint, dbt compile, Bicep validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Python Lint (flake8)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install flake8
+
+      - name: Run flake8
+        run: flake8 scripts/ --max-line-length=120 --extend-ignore=E203
+
+  dbt-compile:
+    name: dbt Compile (syntax check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dbt
+        run: |
+          pip install --upgrade pip
+          pip install dbt-core==1.7.0 dbt-synapse==1.7.0
+
+      - name: Create dummy profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat > ~/.dbt/profiles.yml << 'EOF'
+          data_spain:
+            target: ci
+            outputs:
+              ci:
+                type: synapse
+                driver: "ODBC Driver 18 for SQL Server"
+                server: localhost
+                port: 1433
+                database: ci_db
+                schema: dbo
+                authentication: sql
+                user: ci_user
+                password: ci_pass
+                encrypt: true
+                trust_cert: true
+          EOF
+
+      - name: dbt compile
+        working-directory: dbt
+        run: dbt compile
+
+  validate-bicep:
+    name: Bicep Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Build Bicep files
+        run: |
+          az bicep build --file infra/main.bicep
+          az bicep build --file infra/modules/storage.bicep
+          az bicep build --file infra/modules/databricks.bicep
+          az bicep build --file infra/modules/data_factory.bicep
+          az bicep build --file infra/modules/synapse.bicep

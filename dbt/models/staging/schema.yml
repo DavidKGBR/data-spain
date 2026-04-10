@@ -1,0 +1,45 @@
+version: 2
+
+sources:
+  - name: ine
+    description: "Silver layer tables from the INE data pipeline"
+    schema: silver
+    tables:
+      - name: silver_epa
+        description: "Cleaned EPA (Encuesta de Población Activa) data"
+        columns:
+          - name: periodo
+            description: "Period identifier (e.g. 2024T1)"
+          - name: anio
+            description: "Year"
+          - name: trimestre
+            description: "Quarter (1-4)"
+          - name: comunidad_autonoma
+            description: "Name of the autonomous community"
+          - name: codigo_comunidad_autonoma
+            description: "INE code for the autonomous community"
+          - name: tasa_desempleo
+            description: "Unemployment rate (%)"
+          - name: tasa_empleo
+            description: "Employment rate (%)"
+          - name: poblacion_activa
+            description: "Active population count"
+          - name: is_aragon
+            description: "Boolean flag — true if Aragón (code 04)"
+
+models:
+  - name: stg_ine_labor
+    description: "Staged INE labour data with standard types and naming"
+    columns:
+      - name: periodo
+        description: "Period identifier (e.g. 2024T1)"
+        tests:
+          - not_null
+      - name: comunidad_autonoma
+        description: "Autonomous community name"
+        tests:
+          - not_null
+      - name: tasa_desempleo
+        description: "Unemployment rate (%) — never negative"
+        tests:
+          - not_null

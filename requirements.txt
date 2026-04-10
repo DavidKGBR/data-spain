@@ -1,0 +1,10 @@
+pandas==2.2.0
+requests==2.31.0
+python-dotenv==1.0.0
+azure-storage-file-datalake==12.14.0
+azure-identity==1.15.0
+dbt-core==1.7.0
+dbt-synapse==1.7.0
+pyspark==3.5.0
+delta-spark==3.0.0
+flake8==7.0.0

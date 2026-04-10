@@ -1,0 +1,15 @@
+data_spain:
+  target: dev
+  outputs:
+    dev:
+      type: synapse
+      driver: "ODBC Driver 18 for SQL Server"
+      server: "your-server.sql.azuresynapse.net"
+      port: 1433
+      database: data_spain
+      schema: dbo
+      authentication: sql
+      user: "{{ env_var('AZURE_SYNAPSE_USERNAME') }}"
+      password: "{{ env_var('AZURE_SYNAPSE_PASSWORD') }}"
+      encrypt: true
+      trust_cert: false

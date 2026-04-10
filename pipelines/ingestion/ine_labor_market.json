@@ -1,0 +1,76 @@
+{
+    "name": "pl_ingest_ine_labor_market",
+    "properties": {
+        "description": "Ingests EPA and Afiliados data from the INE API into the bronze layer of ADLS Gen2.",
+        "activities": [
+            {
+                "name": "Ingest EPA Data",
+                "type": "DatabricksNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.01:00:00",
+                    "retry": 2,
+                    "retryIntervalInSeconds": 60
+                },
+                "typeProperties": {
+                    "notebookPath": "/Repos/data-spain/notebooks/01_bronze_ingestion",
+                    "baseParameters": {}
+                },
+                "linkedServiceName": {
+                    "referenceName": "ls_databricks",
+                    "type": "LinkedServiceReference"
+                }
+            },
+            {
+                "name": "Transform Silver",
+                "type": "DatabricksNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Ingest EPA Data",
+                        "dependencyConditions": ["Succeeded"]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.01:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60
+                },
+                "typeProperties": {
+                    "notebookPath": "/Repos/data-spain/notebooks/02_silver_transformation",
+                    "baseParameters": {}
+                },
+                "linkedServiceName": {
+                    "referenceName": "ls_databricks",
+                    "type": "LinkedServiceReference"
+                }
+            },
+            {
+                "name": "Aggregate Gold",
+                "type": "DatabricksNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Transform Silver",
+                        "dependencyConditions": ["Succeeded"]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.01:00:00",
+                    "retry": 1,
+                    "retryIntervalInSeconds": 60
+                },
+                "typeProperties": {
+                    "notebookPath": "/Repos/data-spain/notebooks/03_gold_aggregation",
+                    "baseParameters": {}
+                },
+                "linkedServiceName": {
+                    "referenceName": "ls_databricks",
+                    "type": "LinkedServiceReference"
+                }
+            }
+        ],
+        "annotations": ["ine", "labor-market", "medallion"],
+        "folder": {
+            "name": "ingestion"
+        }
+    }
+}
