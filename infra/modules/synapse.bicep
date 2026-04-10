@@ -14,7 +14,7 @@ param storageAccountId string
 
 @secure()
 @description('SQL administrator password')
-param sqlAdminPassword string = 'ChangeMe!2024'   // Override via parameters.json or Key Vault
+param sqlAdminPassword string
 
 var synapseWorkspaceName = 'syn-${resourcePrefix}'
 var sqlPoolName = 'sqlpool${resourcePrefix}'

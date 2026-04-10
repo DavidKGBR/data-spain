@@ -12,6 +12,10 @@ param projectName string = 'dataspain'
 @allowed(['dev', 'staging', 'prod'])
 param environment string = 'dev'
 
+// @secure()
+// @description('SQL administrator password for Synapse')
+// param sqlAdminPassword string
+
 var resourcePrefix = '${projectName}${environment}'
 
 // ---------------------------------------------------------------------------
@@ -48,17 +52,19 @@ module dataFactory 'modules/data_factory.bicep' = {
 }
 
 // ---------------------------------------------------------------------------
-// Synapse Analytics — SQL serving layer
+// Synapse Analytics — SQL serving layer (commented out to avoid DW100c cost)
+// Uncomment when ready to use — remember to pause the SQL pool after deploy
 // ---------------------------------------------------------------------------
-module synapse 'modules/synapse.bicep' = {
-  name: 'synapse-deployment'
-  params: {
-    location: location
-    resourcePrefix: resourcePrefix
-    storageAccountName: storage.outputs.storageAccountName
-    storageAccountId: storage.outputs.storageAccountId
-  }
-}
+// module synapse 'modules/synapse.bicep' = {
+//   name: 'synapse-deployment'
+//   params: {
+//     location: location
+//     resourcePrefix: resourcePrefix
+//     storageAccountName: storage.outputs.storageAccountName
+//     storageAccountId: storage.outputs.storageAccountId
+//     sqlAdminPassword: sqlAdminPassword
+//   }
+// }
 
 // ---------------------------------------------------------------------------
 // Outputs
@@ -66,4 +72,4 @@ module synapse 'modules/synapse.bicep' = {
 output storageAccountName string = storage.outputs.storageAccountName
 output databricksWorkspaceUrl string = databricks.outputs.workspaceUrl
 output dataFactoryName string = dataFactory.outputs.dataFactoryName
-output synapseWorkspaceName string = synapse.outputs.synapseWorkspaceName
+// output synapseWorkspaceName string = synapse.outputs.synapseWorkspaceName
